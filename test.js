@@ -34,14 +34,21 @@ test('Stream Deck events select devices, refresh and alert once',async()=>{
  const sent=[]
  try{
   devices.hub=()=>[{id:'hub:test',percent:12,age:0}]
-  devices.proClick=async()=>({id:'razer',percent:81,age:0})
+  devices.razer=async()=>[{id:'razer',percent:81,age:0}]
+  devices.logitech=()=>[]
+  const bt=require(root+'bluetooth')
+  const originalBt=bt.bluetooth
+  bt.bluetooth=async()=>[]
   process.argv=['node','plugin.js','-info','{"application":{"language":"en"}}','-port','1234']
   global.WebSocket=class {constructor(){socket=this;this.readyState=1}send(s){sent.push(JSON.parse(s))}}
   global.setInterval=()=>{}
   require(root+'plugin')
+  bt.bluetooth=originalBt
   const fire=(event,device)=>socket.onmessage({data:JSON.stringify({context:'test',event,payload:{settings:{device}}})})
   fire('willAppear','hub:test')
+  await new Promise(resolve=>setImmediate(resolve))
   fire('keyDown')
+  await new Promise(resolve=>setImmediate(resolve))
   fire('didReceiveSettings','razer')
   await new Promise(resolve=>setImmediate(resolve))
   assert.equal(sent.filter(m=>m.event==='showAlert').length,1)
@@ -50,4 +57,58 @@ test('Stream Deck events select devices, refresh and alert once',async()=>{
   assert.match(imgs.at(-1),/81%/)
   fire('willDisappear')
  }finally{Object.assign(devices,original);global.WebSocket=W;global.setInterval=interval;process.argv=args}
+})
+test('every catalog entry uses its own interface and transactions',async()=>{
+ const {razer}=require(root+'usb')
+ const models=require(root+'razer.json')
+ assert.equal(Object.keys(models).length,85)
+ let closed=0
+ for(const [pid,spec] of Object.entries(models)){
+  const entry={productId:Number(pid),interface:spec.interface,path:'test'}
+  const fake={devices:()=>[entry,{...entry,interface:55}],HID:class{
+    sendFeatureReport(b){this.b=b}
+    getFeatureReport(){
+      const b=this.b.slice()
+      b[1]=2
+      b[10]=b[8]===128?204:1
+      if(b[2]!==spec[b[8]===128?'level':'charge'])b[1]=4
+      return b
+    }
+    close(){closed++}
+  }}
+  const r=await razer(fake)
+  assert.equal(r[0].percent,80)
+  assert.equal(r[0].charging,Boolean(spec.charge))
+ }
+ assert.equal(closed,85)
+ assert.deepEqual(await razer({devices:()=>[{productId:65535,interface:0}]}),[])
+})
+test('HID++ discovery, status, coarse-only data and timeouts',()=>{
+ const {battery,logitech}=require(root+'usb')
+ class HID{
+  write(b){this.b=b}
+  readTimeout(){
+   const b=this.b.slice()
+   if(b[2]===0)b[4]=b[5]===this.code?6:0
+   else b.splice(4,3,...this.payload)
+   return b
+  }
+ }
+ const h=new HID()
+ for(const code of [4,0]){
+  h.code=code
+  h.payload=[79,0,1]
+  assert.deepEqual(battery(h,1),{percent:79,charging:true,age:0})
+  h.payload=[0,8,0]
+  assert.equal(battery(h,1),undefined)
+ }
+ assert.equal(battery({write(){},readTimeout(){return []}},1),undefined)
+ let opened=false
+ logitech({devices:()=>[{productId:0xc548,usagePage:1,usage:2}],HID:class{constructor(){opened=true}}})
+ assert.equal(opened,false)
+})
+test('Windows Bluetooth and G HUB handle Unicode, gaps and malformed values',()=>{
+ const {parse}=require(root+'bluetooth')
+ assert.deepEqual(parse('{"name":"MX İş","percent":32}\n{}\nnot json\n{"name":"test","percent":105}'),[{id:'bt:MX İş',percent:32,age:0}])
+ assert.equal(parseHub({'battery/PRO X.2/percentage':{percentage:89}})[0].id,'hub:PRO X.2')
 })

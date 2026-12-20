@@ -10,7 +10,7 @@ for(const k of [1,2]){
  png(root+'/default'+suffix,draw(undefined,{label:'BATTERY'}),72*k)
 }
 const sets=[
- ['DeckBattery','Battery levels on your Stream Deck.','Windows x64   /   USB + G HUB'],
+ ['DeckBattery','Battery levels on your Stream Deck.','Windows x64   /   Razer + Logitech'],
  ['One key per device','Choose a saved G HUB device or Pro Click V2.','Device selection   /   Custom labels'],
  ['Know when to charge','Set your low battery threshold from 1 to 50%.','Low battery   /   Charging   /   Saved reading'],
  ['Pick your palette','Choose a theme for each key.','Mint   /   Ice   /   Light']]

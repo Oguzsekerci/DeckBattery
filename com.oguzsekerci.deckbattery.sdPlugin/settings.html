@@ -22,7 +22,10 @@ function connectElgatoStreamDeckSocket(port,context,event,info,actionInfo){
   if(document.activeElement===d)return
   d.replaceChildren(new Option(tr?'Otomatik':'Automatic',''),new Option('Razer Pro Click V2','razer'))
   for(const id of new Set([...ids,settings.device])){
-   if(id?.startsWith('hub:'))d.add(new Option('G HUB · '+id.slice(4),id))
+   if(!id||id==='razer')continue
+   const prefix=id.split(':')[0]
+   const brand={hub:'G HUB',rz:'Razer',bt:'Bluetooth',hid:'Logitech'}[prefix]
+   if(brand)d.add(new Option(brand+' · '+id.slice(prefix.length+1),id))
   }
   d.value=settings.device||''
  }

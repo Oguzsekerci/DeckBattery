@@ -1,4 +1,5 @@
-const {hub,proClick}=require('./devices')
+const {bluetooth}=require('./bluetooth')
+const {hub,razer,logitech}=require('./devices')
 const {draw,limit}=require('./view')
 const arg=k=>process.argv[process.argv.indexOf('-'+k)+1]
 const tr=JSON.parse(arg('info')).application.language.startsWith('tr')
@@ -13,17 +14,26 @@ function choices(context){
   send({event:'sendToPropertyInspector',action:'com.oguzsekerci.deckbattery.level',context,
     payload:{ids:rows.map(d=>d.id)}})
 }
+let bt=[], nextScan=0
 async function refresh(){
+  if(keys.size && Date.now()>=nextScan){
+    nextScan=Date.now()+61000
+    bluetooth().then(result=>{
+      if(JSON.stringify(result)!==JSON.stringify(bt)){bt=result;refresh()}
+    }).catch(()=>{})
+  }
   if(!keys.size)return
   if(busy){again=true;return}
   busy=true
   try{
     const logi=hub()
-    let mouse
-    if([...keys.values()].some(s=>!s.device||s.device==='razer')){
-      try{mouse=await proClick()}catch{}
-    }
-    rows=[mouse,...logi.sort((a,b)=>(a.age??Infinity)-(b.age??Infinity))].filter(Boolean)
+    let mice=[],receivers=[]
+    try{mice=await razer()}catch{}
+    try{receivers=logitech()}catch{}
+    mice.sort((a,b)=>Number(b.id==='razer')-Number(a.id==='razer'))
+    logi.sort((a,b)=>(a.age??Infinity)-(b.age??Infinity))
+    rows=[...mice,...logi.filter(d=>d.age!=null&&d.age<3600),...receivers,...bt,
+      ...logi.filter(d=>d.age==null||d.age>=3600)]
     for(const [context,s] of keys){
       const d=s.device?rows.find(x=>x.id===s.device):rows[0]
       const image='data:image/svg+xml;base64,'+Buffer.from(draw(d,s,tr)).toString('base64')

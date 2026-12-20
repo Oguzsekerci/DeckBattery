@@ -2,8 +2,8 @@
   "UUID": "com.oguzsekerci.deckbattery",
   "Name": "DeckBattery",
   "Author": "Oguzsekerci",
-  "Version": "1.0.0.0",
-  "Description": "Battery levels for Logitech G HUB devices and Razer Pro Click V2.",
+  "Version": "1.1.0.0",
+  "Description": "Battery keys for compatible Razer and Logitech devices on Windows.",
   "Icon": "icon",
   "SDKVersion": 2,
   "Software": {

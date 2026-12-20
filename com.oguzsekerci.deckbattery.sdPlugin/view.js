@@ -1,6 +1,6 @@
 const names={razer:'PRO CLICK', 'hub:proxwirelessheadset':'PRO X', 'hub:g903hero':'G903', 'hub:proxwirelessmouse':'PRO X MOUSE'}
 function label(id){
-  return names[id] || id.replace(/^hub:/,'').toUpperCase()
+  return names[id] || id.replace(/^(hub|hid|bt|rz):/,'').toUpperCase()
 }
 function limit(v){
   return Number.isFinite(v)?Math.max(1,Math.min(50,Math.round(v))):20

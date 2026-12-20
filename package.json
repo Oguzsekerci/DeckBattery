@@ -1,7 +1,7 @@
 {
   "name": "deckbattery",
-  "version": "1.0.0",
-  "description": "Battery levels for Logitech G HUB devices and Razer Pro Click V2.",
+  "version": "1.1.0",
+  "description": "Battery keys for compatible Razer and Logitech devices on Windows.",
   "scripts": {
     "build": "node build.js",
     "test": "node --test test.js",
