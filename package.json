@@ -1,0 +1,21 @@
+{
+  "name": "deckbattery",
+  "version": "1.0.0",
+  "description": "Battery levels for Logitech G HUB devices and Razer Pro Click V2.",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test.js",
+    "bundle": "npm run build && npm test && streamdeck pack com.oguzsekerci.deckbattery.sdPlugin --force",
+    "release": "npm run bundle && node publish.js"
+  },
+  "keywords": [],
+  "author": "Oguzsekerci",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@elgato/cli": "^1.10.7",
+    "@resvg/resvg-js": "^2.6.2",
+    "node-hid": "^3.5.0"
+  },
+  "private": true
+}

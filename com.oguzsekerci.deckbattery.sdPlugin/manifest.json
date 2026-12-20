@@ -1,0 +1,43 @@
+{
+  "UUID": "com.oguzsekerci.deckbattery",
+  "Name": "DeckBattery",
+  "Author": "Oguzsekerci",
+  "Version": "1.0.0.0",
+  "Description": "Battery levels for Logitech G HUB devices and Razer Pro Click V2.",
+  "Icon": "icon",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "CodePath": "plugin.js",
+  "Category": "DeckBattery",
+  "CategoryIcon": "action",
+  "Actions": [
+    {
+      "Name": "Battery",
+      "UUID": "com.oguzsekerci.deckbattery.level",
+      "Icon": "action",
+      "Tooltip": "Choose a device in settings. Press to refresh.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "settings.html",
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "default",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>body{background:#2d2d2d;color:#ddd;font:13px "Segoe UI";margin:14px}label{display:grid;grid-template-columns:105px 1fr;align-items:center;margin:8px 0}input,select{background:#414141;color:white;border:0;padding:6px;border-radius:4px;min-width:0}input[type=checkbox]{justify-self:start}p{color:#bbb;line-height:1.5}</style></head>
+<body><label><span></span><select id="device"></select></label>
+<label><span></span><input id="label" maxlength="13" placeholder="Auto"></label>
+<label><span></span><select id="theme"><option value="mint">Mint</option><option value="ice">Ice</option><option value="light">Light</option></select></label>
+<label><span></span><input id="threshold" type="number" min="1" max="50" value="20"></label>
+<label><span></span><input id="alert" type="checkbox" checked></label><p></p>
+<script>
+function connectElgatoStreamDeckSocket(port,context,event,info,actionInfo){
+ const tr=JSON.parse(info).application.language.startsWith('tr')
+ const ws=new WebSocket('ws://127.0.0.1:'+port)
+ const action=JSON.parse(actionInfo)
+ const settings=action.payload.settings||{}
+ const el=id=>document.getElementById(id)
+ const send=(event,payload)=>ws.send(JSON.stringify({action:action.action,context,event,payload}))
+ const titles=tr?['Cihaz','Başlık','Tema','Uyarı altı %','Uyarı göster']:['Device','Title','Theme','Below %','Show alert']
+ document.querySelectorAll('span').forEach((e,i)=>e.textContent=titles[i])
+ if(tr)Array.from(el('theme').options).forEach((e,i)=>e.textContent=['Nane','Buz','Açık'][i])
+ document.querySelector('p').textContent=tr?'G HUB kayıtları eski olabilir. Yenilemek için tuşa basın.':'G HUB can retain old readings. Press the key to refresh.'
+ function devices(ids){
+  const d=el('device')
+  if(document.activeElement===d)return
+  d.replaceChildren(new Option(tr?'Otomatik':'Automatic',''),new Option('Razer Pro Click V2','razer'))
+  for(const id of new Set([...ids,settings.device])){
+   if(id?.startsWith('hub:'))d.add(new Option('G HUB · '+id.slice(4),id))
+  }
+  d.value=settings.device||''
+ }
+ devices([])
+ for(const e of document.querySelectorAll('select,input')){
+  const prop=e.type==='checkbox'?'checked':'value'
+  if(settings[e.id]!=null)e[prop]=settings[e.id]
+  e.onchange=()=>{
+   if(!e.checkValidity())return
+   settings[e.id]=e.type==='number'?Number(e.value):e[prop]
+   send('setSettings',settings)
+  }
+ }
+ ws.onopen=()=>{ws.send(JSON.stringify({event,uuid:context}));send('sendToPlugin',{})}
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.payload?.ids)devices(m.payload.ids)}
+}
+</script></body></html>
